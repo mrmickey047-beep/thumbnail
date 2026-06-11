@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mickey Studio | Premium Interactive Thumbnail Designer</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons for premium modern UI iconography -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">M</div>
+      <div class="logo-text">Mickey<span>Studio</span></div>
+    </div>
+    
+    <div class="header-actions">
+      <!-- Undo / Redo Actions -->
+      <button class="btn btn-icon-only" id="undoBtn" title="Undo (Ctrl+Z)">
+        <i data-lucide="undo-2"></i>
+      </button>
+      <button class="btn btn-icon-only" id="redoBtn" title="Redo (Ctrl+Y)">
+        <i data-lucide="redo-2"></i>
+      </button>
+      
+      <div class="toolbar-divider"></div>
+      
+      <!-- Canvas Actions -->
+      <button class="btn btn-danger btn-small" id="clearCanvasBtn">
+        <i data-lucide="trash-2"></i> Clear Canvas
+      </button>
+      
+      <div class="toolbar-divider"></div>
+      
+      <!-- Download / Copy Exports -->
+      <button class="btn btn-accent" id="copyClipboardBtn" title="Copy to Clipboard">
+        <i data-lucide="copy"></i> Copy
+      </button>
+      <div class="control-row" style="width: 150px;">
+        <select id="exportFormat" style="padding: 8px 12px; border-radius: 8px 0 0 8px;">
+          <option value="image/png">PNG Format</option>
+          <option value="image/jpeg">JPEG Quality</option>
+        </select>
+        <button class="btn btn-primary" id="downloadBtn" style="border-radius: 0 8px 8px 0; padding: 8px 16px;">
+          <i data-lucide="download"></i> Export
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Workspace Body -->
+  <div class="app-container">
+    
+    <!-- LEFT PANEL: Editor Options & Properties -->
+    <aside class="sidebar">
+      
+      <!-- Panel Tabs Selection -->
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" data-panel="templates">
+          <i data-lucide="layout-template"></i>
+          <span>Templates</span>
+        </button>
+        <button class="tab-btn" data-panel="background">
+          <i data-lucide="paint-bucket"></i>
+          <span>Background</span>
+        </button>
+        <button class="tab-btn" data-panel="typography">
+          <i data-lucide="type"></i>
+          <span>Text & Font</span>
+        </button>
+        <button class="tab-btn" data-panel="assets">
+          <i data-lucide="image"></i>
+          <span>Stickers</span>
+        </button>
+        <button class="tab-btn" data-panel="shapes">
+          <i data-lucide="shapes"></i>
+          <span>Shapes</span>
+        </button>
+      </div>
+
+      <!-- Left Sidebar Panel Contents -->
+      <div class="sidebar-content">
+        
+        <!-- Tab 1: PRESET TEMPLATES -->
+        <section class="panel-section active" id="panel-templates">
+          <div class="section-title">
+            <i data-lucide="sparkles"></i> Preset Templates
+          </div>
+          <p class="control-label" style="margin-bottom: 8px;">Click to apply preset starter layouts:</p>
+          <div class="preset-grid" id="templatesGrid">
+            <!-- Loaded dynamically in main.js -->
+          </div>
+        </section>
+
+        <!-- Tab 2: CANVAS BACKGROUND STYLING -->
+        <section class="panel-section" id="panel-background">
+          <div class="section-title">
+            <i data-lucide="bg"></i> Background Styling
+          </div>
+          
+          <div class="control-group">
+            <label class="control-label">Background Mode</label>
+            <select id="bgType">
+              <option value="gradient">Linear Gradient</option>
+              <option value="solid">Solid Color</option>
+              <option value="image">Custom Background Image</option>
+            </select>
+          </div>
+          
+          <!-- Solid Background Controls -->
+          <div id="solidBgControls" class="control-group" style="display:none;">
+            <label class="control-label">Background Color</label>
+            <div class="color-picker-wrapper">
+              <input type="color" id="bgSolidColor" value="#0f0f16">
+              <span class="color-hex-text" id="bgSolidHex">#0f0f16</span>
+            </div>
+          </div>
+          
+          <!-- Gradient Background Controls -->
+          <div id="gradientBgControls" class="control-group">
+            <label class="control-label">Gradient Angle</label>
+            <div class="slider-container">
+              <input type="range" id="bgGradAngle" min="0" max="360" value="135">
+              <span class="slider-val" id="bgGradAngleVal">135°</span>
+            </div>
+            
+            <div class="control-row" style="margin-top: 10px;">
+              <div class="control-group">
+                <label class="control-label">Color Stop 1</label>
+                <div class="color-picker-wrapper">
+                  <input type="color" id="bgGradColor1" value="#8b5cf6">
+                  <span class="color-hex-text" id="bgGradHex1">#8b5cf6</span>
+                </div>
+              </div>
+              <div class="control-group">
+                <label class="control-label">Color Stop 2</label>
+                <div class="color-picker-wrapper">
+                  <input type="color" id="bgGradColor2" value="#ec4899">
+                  <span class="color-hex-text" id="bgGradHex2">#ec4899</span>
+                </div>
+              </div>
+            </div>
+            
+            <label class="control-label" style="margin-top: 16px; margin-bottom: 8px;">Gradient Presets</label>
+            <div class="gradient-presets" id="gradientPresetsContainer">
+              <!-- Loaded dynamically in main.js -->
+            </div>
+          </div>
+          
+          <!-- Custom Image Background Controls -->
+          <div id="imageBgControls" class="control-group" style="display:none;">
+            <label class="control-label">Upload Background Photo</label>
+            <div class="file-upload-box" id="bgImageUploadBox">
+              <i data-lucide="cloud-upload"></i>
+              <div class="file-upload-text">Upload Background</div>
+              <div class="file-upload-subtext">JPEG, PNG (Recommended 16:9 ratio)</div>
+              <input type="file" id="bgImageFileInput" accept="image/*" style="display:none;">
+            </div>
+            <div class="control-row" style="margin-top: 10px; display: none;" id="bgImageStatus">
+              <span class="control-label" style="color: var(--accent-green); display:flex; align-items:center; gap:5px;">
+                <i data-lucide="check-circle" style="width:14px;"></i> Image loaded
+              </span>
+              <button class="btn btn-danger btn-small" id="removeBgImageBtn" style="padding: 4px 8px;">Remove</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: TEXT & TYPOGRAPHY PROPERTIES -->
+        <section class="panel-section" id="panel-typography">
+          <div class="section-title">
+            <i data-lucide="type"></i> Text Overlays
+          </div>
+          
+          <button class="btn btn-primary" id="addTextLayerBtn" style="margin-bottom: 10px;">
+            <i data-lucide="plus"></i> Add New Text Block
+          </button>
+          
+          <div class="toolbar-divider"></div>
+          
+          <!-- Text Layer Controls (Visible only when text layer selected) -->
+          <div id="textEditorContainer" style="display:none; flex-direction:column; gap:16px; margin-top: 10px;">
+            <div class="control-group">
+              <label class="control-label">Edit Text Content</label>
+              <textarea id="textInput" rows="3" placeholder="Enter text here..."></textarea>
+            </div>
+            
+            <div class="control-row">
+              <div class="control-group">
+                <label class="control-label">Font Family</label>
+                <select id="textFontFamily">
+                  <!-- Loaded in main.js -->
+                </select>
+              </div>
+              <div class="control-group">
+                <label class="control-label">Font Size</label>
+                <div class="slider-container">
+                  <input type="range" id="textFontSize" min="12" max="200" value="70">
+                  <span class="slider-val" id="textFontSizeVal">70</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-group">
+                <label class="control-label">Fill Color</label>
+                <div class="color-picker-wrapper">
+                  <input type="color" id="textFillColor" value="#ffffff">
+                  <span class="color-hex-text" id="textFillHex">#ffffff</span>
+                </div>
+              </div>
+              <div class="control-group">
+                <label class="control-label">Text Align</label>
+                <div class="align-group">
+                  <button class="align-btn active" data-align="left" title="Align Left">
+                    <i data-lucide="align-left"></i>
+                  </button>
+                  <button class="align-btn" data-align="center" title="Align Center">
+                    <i data-lucide="align-center"></i>
+                  </button>
+                  <button class="align-btn" data-align="right" title="Align Right">
+                    <i data-lucide="align-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Text Badge Highlight Properties -->
+            <div class="control-group" style="border-top: 1px solid var(--border-light); padding-top: 12px;">
+              <label class="control-label">Highlight Badge Color</label>
+              <div class="control-row">
+                <div class="color-picker-wrapper" style="flex:2;">
+                  <input type="color" id="textBadgeColor" value="#8b5cf6">
+                  <span class="color-hex-text" id="textBadgeHex">#8b5cf6</span>
+                </div>
+                <button class="btn btn-danger btn-small" id="removeTextBadgeBtn" style="flex:1;">Clear</button>
+              </div>
+              <div class="control-row" style="margin-top: 10px;">
+                <div class="control-group">
+                  <label class="control-label">Badge Skew</label>
+                  <div class="slider-container">
+                    <input type="range" id="textBadgeSkew" min="-30" max="30" value="-5">
+                    <span class="slider-val" id="textBadgeSkewVal">-5</span>
+                  </div>
+                </div>
+                <div class="control-group">
+                  <label class="control-label">Padding</label>
+                  <div class="slider-container">
+                    <input type="range" id="textBadgePadding" min="0" max="40" value="15">
+                    <span class="slider-val" id="textBadgePaddingVal">15</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Outline Properties -->
+            <div class="control-group" style="border-top: 1px solid var(--border-light); padding-top: 12px;">
+              <label class="control-label">Outline Border</label>
+              <div class="control-row">
+                <div class="color-picker-wrapper" style="flex:2;">
+                  <input type="color" id="textOutlineColor" value="#000000">
+                  <span class="color-hex-text" id="textOutlineHex">#000000</span>
+                </div>
+                <div style="flex:1;">
+                  <div class="slider-container">
+                    <input type="range" id="textOutlineWidth" min="0" max="24" value="8">
+                    <span class="slider-val" id="textOutlineWidthVal">8</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shadow Properties -->
+            <div class="control-group" style="border-top: 1px solid var(--border-light); padding-top: 12px;">
+              <label class="control-label">Outer Glow / Drop Shadow</label>
+              <div class="control-row">
+                <div class="color-picker-wrapper" style="flex:1;">
+                  <input type="color" id="textShadowColor" value="#000000">
+                  <span class="color-hex-text" id="textShadowHex">#000000</span>
+                </div>
+                <button class="btn btn-danger btn-small" id="removeTextShadowBtn" style="flex:0.5; padding:4px;">Off</button>
+              </div>
+              <div class="control-row" style="margin-top: 10px;">
+                <div class="control-group">
+                  <label class="control-label">Blur Radius</label>
+                  <div class="slider-container">
+                    <input type="range" id="textShadowBlur" min="0" max="40" value="10">
+                    <span class="slider-val" id="textShadowBlurVal">10</span>
+                  </div>
+                </div>
+                <div class="control-group">
+                  <label class="control-label">Offset (X/Y)</label>
+                  <div class="slider-container">
+                    <input type="range" id="textShadowOffset" min="-20" max="20" value="5">
+                    <span class="slider-val" id="textShadowOffsetVal">5</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="control-row" style="border-top: 1px solid var(--border-light); padding-top: 12px;">
+              <div class="control-group">
+                <label class="control-label">Rotate Angle</label>
+                <div class="slider-container">
+                  <input type="range" id="textRotation" min="-180" max="180" value="-5">
+                  <span class="slider-val" id="textRotationVal">-5°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div id="noTextSelectedMsg" class="control-label" style="text-align:center; padding: 20px 0; color:var(--text-muted);">
+            No text layer selected. Click on a text element on the canvas to configure typography styles.
+          </div>
+        </section>
+
+        <!-- Tab 4: STICKERS & IMAGES -->
+        <section class="panel-section" id="panel-assets">
+          <div class="section-title">
+            <i data-lucide="sticker"></i> Graphics & Uploads
+          </div>
+          
+          <!-- Image Upload Box -->
+          <div class="control-group">
+            <label class="control-label">Upload PNG Sticker (Transparencies support)</label>
+            <div class="file-upload-box" id="stickerUploadBox">
+              <i data-lucide="image-up"></i>
+              <div class="file-upload-text">Upload Custom Photo / Graphic</div>
+              <div class="file-upload-subtext">Supports PNG, JPG, WebP</div>
+              <input type="file" id="stickerFileInput" accept="image/*" style="display:none;">
+            </div>
+          </div>
+          
+          <div class="toolbar-divider"></div>
+          
+          <!-- Preset Sticker Assets -->
+          <div class="control-group">
+            <label class="control-label">Add Clickable Graphics</label>
+            <div class="sticker-grid" id="stickersGrid">
+              <!-- Loaded dynamically in main.js -->
+            </div>
+          </div>
+          
+          <!-- Image Filter Settings (Shown when image/sticker selected) -->
+          <div id="imageFiltersContainer" style="display:none; flex-direction:column; gap:14px; border-top: 1px solid var(--border-light); padding-top: 16px; margin-top: 10px;">
+            <div class="section-title" style="font-size: 13px; color: var(--accent-cyan);">
+              <i data-lucide="sliders-horizontal"></i> Image Filter Controls
+            </div>
+            
+            <div class="control-group">
+              <label class="control-label">Brightness</label>
+              <div class="slider-container">
+                <input type="range" id="filterBrightness" min="0" max="200" value="100">
+                <span class="slider-val" id="filterBrightnessVal">100%</span>
+              </div>
+            </div>
+            
+            <div class="control-group">
+              <label class="control-label">Contrast</label>
+              <div class="slider-container">
+                <input type="range" id="filterContrast" min="0" max="200" value="100">
+                <span class="slider-val" id="filterContrastVal">100%</span>
+              </div>
+            </div>
+            
+            <div class="control-group">
+              <label class="control-label">Saturation</label>
+              <div class="slider-container">
+                <input type="range" id="filterSaturation" min="0" max="200" value="100">
+                <span class="slider-val" id="filterSaturationVal">100%</span>
+              </div>
+            </div>
+            
+            <div class="control-group">
+              <label class="control-label">Blur</label>
+              <div class="slider-container">
+                <input type="range" id="filterBlur" min="0" max="30" value="0">
+                <span class="slider-val" id="filterBlurVal">0px</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: SHAPES OVERLAYS -->
+        <section class="panel-section" id="panel-shapes">
+          <div class="section-title">
+            <i data-lucide="shapes"></i> Geometric Shapes
+          </div>
+          
+          <div class="control-group">
+            <label class="control-label">Add Decorative Shape</label>
+            <div class="control-row">
+              <button class="btn btn-small" id="addRectShapeBtn">
+                <i data-lucide="square"></i> Rectangle
+              </button>
+              <button class="btn btn-small" id="addCircleShapeBtn">
+                <i data-lucide="circle"></i> Circle
+              </button>
+            </div>
+            <div class="control-row" style="margin-top: 8px;">
+              <button class="btn btn-small" id="addTriangleShapeBtn">
+                <i data-lucide="triangle"></i> Triangle
+              </button>
+              <button class="btn btn-small" id="addGridShapeBtn">
+                <i data-lucide="grid"></i> Tech Grid
+              </button>
+            </div>
+          </div>
+          
+          <!-- Shape Editor Controls (Shown when shape layer is selected) -->
+          <div id="shapeEditorContainer" style="display:none; flex-direction:column; gap:16px; border-top:1px solid var(--border-light); padding-top:16px; margin-top:10px;">
+            <div class="section-title" style="font-size:13px; color:var(--accent-purple);">
+              <i data-lucide="edit-3"></i> Modify Selected Shape
+            </div>
+            
+            <div class="control-group">
+              <label class="control-label">Fill Color</label>
+              <div class="color-picker-wrapper">
+                <input type="color" id="shapeFillColor" value="#8b5cf6">
+                <span class="color-hex-text" id="shapeFillHex">#8b5cf6</span>
+              </div>
+              <div class="slider-container" style="margin-top: 8px;">
+                <label class="control-label">Opacity</label>
+                <input type="range" id="shapeOpacity" min="0" max="100" value="80">
+                <span class="slider-val" id="shapeOpacityVal">80%</span>
+              </div>
+            </div>
+            
+            <div class="control-group">
+              <label class="control-label">Stroke Outline</label>
+              <div class="color-picker-wrapper">
+                <input type="color" id="shapeStrokeColor" value="#ffffff">
+                <span class="color-hex-text" id="shapeStrokeHex">#ffffff</span>
+              </div>
+              <div class="slider-container" style="margin-top: 8px;">
+                <label class="control-label">Stroke Width</label>
+                <input type="range" id="shapeStrokeWidth" min="0" max="20" value="0">
+                <span class="slider-val" id="shapeStrokeWidthVal">0</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">Soft Blur</label>
+              <div class="slider-container">
+                <input type="range" id="shapeBlur" min="0" max="100" value="0">
+                <span class="slider-val" id="shapeBlurVal">0px</span>
+              </div>
+            </div>
+          </div>
+          
+          <div id="noShapeSelectedMsg" class="control-label" style="text-align:center; padding: 20px 0; color:var(--text-muted);">
+            No shape layer selected. Click on a shape on the canvas to edit its properties.
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- CENTER AREA: Interactive HTML5 Canvas Workspace -->
+    <main class="workspace">
+      <div class="canvas-container-outer" id="canvasOuterWrapper">
+        <!-- Transparent checkerboard background visual helper -->
+        <div class="canvas-grid-bg"></div>
+        <canvas id="thumbnailCanvas"></canvas>
+      </div>
+      
+      <!-- Interactive Zoom & Shortcuts Toolbar -->
+      <div class="workspace-toolbar">
+        <span class="zoom-text">16:9 Canvas (1280 × 720)</span>
+        <div class="toolbar-divider"></div>
+        <span class="zoom-text" style="font-weight:500;">
+          <kbd style="background:var(--bg-dark); padding:2px 4px; border-radius:4px; font-size:10px; border:1px solid var(--border-light)">Del</kbd> Delete | 
+          <kbd style="background:var(--bg-dark); padding:2px 4px; border-radius:4px; font-size:10px; border:1px solid var(--border-light)">Ctrl+D</kbd> Duplicate |
+          <kbd style="background:var(--bg-dark); padding:2px 4px; border-radius:4px; font-size:10px; border:1px solid var(--border-light)">Shift+Drag</kbd> Scale Lock / Snap
+        </span>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: Layers Stack list manager -->
+    <aside class="layers-panel">
+      <div class="layers-header">
+        <h3><i data-lucide="layers"></i> Active Layers</h3>
+        <span class="zoom-text" id="layerCountText">0 Layers</span>
+      </div>
+      
+      <div class="layers-list" id="layersList">
+        <!-- Loaded dynamically in main.js -->
+        <div class="layers-empty">
+          <i data-lucide="layers-3"></i>
+          <span>No layers added yet. Add text, stickers, or shapes from the sidebar!</span>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Notification Toast message popup -->
+  <div class="toast" id="toastNotification">
+    <i data-lucide="check-circle-2"></i>
+    <span id="toastMessage">Thumbnail exported successfully!</span>
+  </div>
+
+  <!-- Main Entry Javascript Module -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>
